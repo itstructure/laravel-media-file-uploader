@@ -1,5 +1,8 @@
 ### CHANGE LOG:
 
+**1.2.1 November 30, 2026:**
+- README: two bigger previews instead of three, to see the details better.
+
 **1.2.0 November 30, 2026:**
 - Bootstrap 5 support. Bootstrap 4 works as before.
 - jQuery is not needed anymore. The scripts `file-setter.js` and `file-manager.js` are rewritten in plain JavaScript. The modal window is opened by Bootstrap 5, by Bootstrap 4 with jQuery, or by the package itself, if there is no Bootstrap JavaScript on a page. The `callbackBeforeInsert` option of FileSetter works with jQuery and without it.

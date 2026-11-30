@@ -16,9 +16,8 @@ A ready file manager for your Laravel admin panel: upload files, organize them i
 
 **What you get:** a file manager, an album editor and a FileSetter button to link files with your models (products, pages e.t.c.).
 
-<a href="#521-access-to-file-list-manager"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_file_list_manager.png?raw=true" height="232" alt="File manager"></a>&nbsp;&nbsp;
-<a href="#526-access-to-album-editor"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_album_edit.png?raw=true" height="232" alt="Album editor"></a>&nbsp;&nbsp;
-<a href="#533-use-filesetter"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_file_list_with_setter_button.png?raw=true" height="232" alt="Choose a file for a form with FileSetter"></a>
+<a href="#521-access-to-file-list-manager"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_file_list_manager.png?raw=true" height="400" alt="File manager"></a>&nbsp;&nbsp;
+<a href="#526-access-to-album-editor"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_album_edit.png?raw=true" height="400" alt="Album editor"></a>
 
 Click a picture to read more.
 
@@ -39,7 +38,7 @@ A short way to see the file manager working. Details of each step are in the sec
 
 1. Install the package (more: **3.1**):
 
-    `composer require itstructure/laravel-media-file-uploader "^1.2.0"`
+    `composer require itstructure/laravel-media-file-uploader "^1.2.1"`
 
 2. Publish config, migrations, assets, views and translations (more: **3.3** - **3.5**):
 
@@ -87,7 +86,7 @@ jQuery is not needed since version **1.2.0**.
 
 Run the composer command:
 
-`composer require itstructure/laravel-media-file-uploader "^1.2.0"`
+`composer require itstructure/laravel-media-file-uploader "^1.2.1"`
 
 #### If you are testing this package from a local server directory
 
