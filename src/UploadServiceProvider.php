@@ -24,6 +24,9 @@ class UploadServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // The config must be merged here, before the routes are registered: routes read "uploader.routing".
+        $this->mergeConfigFrom($this->packagePath('config/uploader.php'), 'uploader');
+
         $this->app->bind('uploader', function ($app) {
             return UploaderService::getInstance($app['config']['uploader']['processor']);
         });
@@ -144,8 +147,6 @@ class UploadServiceProvider extends ServiceProvider
         $this->publishes([
             $configPath => config_path('uploader.php'),
         ], 'config');
-
-        $this->mergeConfigFrom($configPath, 'uploader');
     }
 
     /**

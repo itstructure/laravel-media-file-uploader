@@ -39,7 +39,7 @@ class UploadController extends BaseController
             ]);
 
         } catch (Throwable $exception) {
-            return abort(400, $exception->getMessage());
+            return $this->badRequest($exception);
         }
     }
 
@@ -68,7 +68,7 @@ class UploadController extends BaseController
             ]);
 
         } catch (Throwable $exception) {
-            return abort(400, $exception->getMessage());
+            return $this->badRequest($exception);
         }
     }
 
@@ -85,7 +85,7 @@ class UploadController extends BaseController
             ]);
 
         } catch (Throwable $exception) {
-            return abort(400, $exception->getMessage());
+            return $this->badRequest($exception);
         }
     }
 
@@ -103,7 +103,20 @@ class UploadController extends BaseController
             return Previewer::getPreviewHtml($mediaFile, $location);
 
         } catch (Throwable $exception) {
-            return abort(400, $exception->getMessage());
+            return $this->badRequest($exception);
         }
+    }
+
+    /**
+     * Error 400. The exception text is shown only in debug mode, else it can show internal details (paths, SQL).
+     * The exception is written to the log in any case.
+     * @param Throwable $exception
+     * @return void
+     */
+    private function badRequest(Throwable $exception)
+    {
+        report($exception);
+
+        abort(400, config('app.debug') ? $exception->getMessage() : 'Bad request.');
     }
 }

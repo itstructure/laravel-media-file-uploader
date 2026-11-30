@@ -20,7 +20,8 @@ return new class extends Migration
             $table->integer('size');
             $table->string('title', 128)->nullable();
             $table->text('description')->nullable();
-            $table->json('thumbs')->default('{}');
+            // Without a default value: MySQL does not allow it for json columns. The default "{}" is set in the Mediafile model.
+            $table->json('thumbs')->nullable();
             $table->string('disk', 64);
             $table->timestamps();
         });

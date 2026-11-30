@@ -1,8 +1,8 @@
 {
     "name": "itstructure/laravel-media-file-uploader",
-    "description": "Media file uploader for laravel framework",
+    "description": "File manager, album editor and media file uploader for Laravel: local or S3 storage, thumbnails, link files to any model",
     "type": "library",
-    "keywords": ["laravel", "media", "file", "upload", "image", "picture", "audio", "video"],
+    "keywords": ["laravel", "media", "file", "upload", "uploader", "file-manager", "media-library", "album", "gallery", "thumbnail", "image", "picture", "audio", "video", "s3", "admin"],
     "license": "MIT",
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -13,14 +13,27 @@
         }
     ],
     "require": {
-        "php": ">=7.2.5",
-        "laravel/framework": "^6.0|^7.0|^8.0|^9.0|^10.0|^11.0|^12.0|^13.0",
-        "itstructure/laravel-grid-view": "^1.1"
+        "php": ">=7.3.0",
+        "laravel/framework": "^8.37|^9.0|^10.0|^11.0|^12.0|^13.0",
+        "imagine/imagine": "^1.2",
+        "itstructure/laravel-grid-view": "^1.4.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^6.0|^7.0|^8.0|^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^9.5|^10.0|^11.0|^12.0"
     },
     "autoload": {
         "psr-4": {
             "Itstructure\\MFU\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Itstructure\\MFU\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
     },
     "extra": {
         "laravel": {

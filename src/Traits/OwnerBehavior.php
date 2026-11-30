@@ -37,6 +37,16 @@ trait OwnerBehavior
     }
 
     /**
+     * Was the attribute passed (by fill() or setBehaviorValue()), even with an empty value.
+     * @param string $attribute
+     * @return bool
+     */
+    public function hasBehaviorValue(string $attribute): bool
+    {
+        return array_key_exists($attribute, $this->behaviorValues);
+    }
+
+    /**
      * @param bool $removeDependencies
      * @return $this
      */
@@ -61,7 +71,8 @@ trait OwnerBehavior
     public function fill(array $attributes)
     {
         foreach (static::getBehaviorAttributes() as $behaviorAttribute) {
-            if (isset($attributes[$behaviorAttribute])) {
+            // array_key_exists(), not isset(): an empty field of a form comes as null, and it must clear the link
+            if (array_key_exists($behaviorAttribute, $attributes)) {
                 $this->setBehaviorValue($behaviorAttribute, $attributes[$behaviorAttribute]);
             }
         }

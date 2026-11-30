@@ -73,6 +73,12 @@ abstract class Behavior
     public function refresh(BeingOwnerInterface $ownerModel): void
     {
         foreach ($this->attributes as $attributeName) {
+            // Only the attributes, which are passed at this saving (a form sends them always).
+            // Else saving a model from code (for example a price update) would remove all its links.
+            if (method_exists($ownerModel, 'hasBehaviorValue') && !$ownerModel->hasBehaviorValue($attributeName)) {
+                continue;
+            }
+
             $this->removeOwner($ownerModel->getPrimaryKey(), $ownerModel->getItsName(), $attributeName);
             $this->linkOwner($ownerModel, $attributeName, $ownerModel->getBehaviorValue($attributeName));
         }

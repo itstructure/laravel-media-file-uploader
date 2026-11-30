@@ -523,7 +523,8 @@ abstract class SaveProcessor extends BaseProcessor
             'visibility' => $this->data['visibility'] ?? $this->visibility
         ]);
 
-        return Storage::disk($this->currentDisk)->fileExists($this->processDirectory . '/' . $this->outFileName);
+        // exists(), not fileExists(): Laravel 8 (Flysystem 1) has no fileExists()
+        return Storage::disk($this->currentDisk)->exists($this->processDirectory . '/' . $this->outFileName);
     }
 
     /**
@@ -587,12 +588,39 @@ abstract class SaveProcessor extends BaseProcessor
         $processDirectory = rtrim(rtrim($this->getBaseUploadDirectory($this->file->getMimeType()), '/'), '\\');
 
         if (!empty($this->data['sub_dir'])) {
-            $processDirectory .= '/' . trim(trim($this->data['sub_dir'], '/'), '\\');
+            $subDir = $this->cleanSubDir((string)$this->data['sub_dir']);
+            if ($subDir !== '') {
+                $processDirectory .= '/' . $subDir;
+            }
         }
 
-        return $processDirectory .
-            '/' . substr(md5(time()), 0, self::DIR_LENGTH_FIRST) .
-            '/' . substr(md5(microtime() . $this->file->getBasename()), 0, self::DIR_LENGTH_SECOND);
+        // The folder of a new file must not exist yet: else two different files would be in one folder.
+        for ($attempt = 0; $attempt < 100; $attempt++) {
+            $directory = $processDirectory .
+                '/' . substr(md5(time()), 0, self::DIR_LENGTH_FIRST) .
+                '/' . substr(md5(microtime() . $this->file->getBasename() . mt_rand()), 0, self::DIR_LENGTH_SECOND);
+
+            if (!Storage::disk($this->currentDisk)->exists($directory)) {
+                return $directory;
+            }
+        }
+
+        throw new Exception('Can not find a free folder for a new file.');
+    }
+
+    /**
+     * "sub_dir" comes from a request, so only normal folder names are left: without "..", "." and empty parts.
+     * For example "/products/2024/" => "products/2024", "../../secret" => "secret".
+     * @param string $subDir
+     * @return string
+     */
+    protected function cleanSubDir(string $subDir): string
+    {
+        $parts = array_filter(preg_split('#[/\\\\]+#', $subDir), function ($part) {
+            return $part !== '' && $part !== '.' && $part !== '..';
+        });
+
+        return implode('/', $parts);
     }
 
     /**

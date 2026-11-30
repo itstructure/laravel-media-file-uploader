@@ -55,6 +55,4 @@
 
 <hr />
 
-<input type="hidden" value="{{ $type }}" name="type">
-
 <input type="hidden" value="{!! csrf_token() !!}" name="_token">

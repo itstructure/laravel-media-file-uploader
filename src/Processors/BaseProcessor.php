@@ -3,6 +3,7 @@
 namespace Itstructure\MFU\Processors;
 
 use Exception;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\MessageBag;
 use Itstructure\MFU\Models\Mediafile;
 
@@ -97,6 +98,19 @@ abstract class BaseProcessor
     public function getId()
     {
         return $this->mediafileModel->id;
+    }
+
+    /**
+     * @param string $directory
+     * @return void
+     */
+    protected function deleteDirectoryIfEmpty(string $directory): void
+    {
+        $storage = Storage::disk($this->currentDisk);
+
+        if ($directory !== '' && empty($storage->files($directory)) && empty($storage->directories($directory))) {
+            $storage->deleteDirectory($directory);
+        }
     }
 
     /**

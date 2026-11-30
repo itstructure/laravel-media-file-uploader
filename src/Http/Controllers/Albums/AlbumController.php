@@ -49,7 +49,8 @@ abstract class AlbumController extends BaseController
      */
     public function store(StoreAlbum $request)
     {
-        ($this->getModelClass())::create($request->all());
+        // The album type is taken from the controller, not from the request
+        ($this->getModelClass())::create(array_merge($request->all(), ['type' => $this->getAlbumType()]));
 
         return redirect()->route('uploader_' . $this->getAlbumType() . '_list');
     }
@@ -77,7 +78,8 @@ abstract class AlbumController extends BaseController
      */
     public function update(int $id, UpdateAlbum $request)
     {
-        ($this->getModelClass())::findOrFail($id)->update($request->all());
+        // The album type is not changed by the request
+        ($this->getModelClass())::findOrFail($id)->update($request->except('type'));
 
         return redirect()->route('uploader_' . $this->getAlbumType() . '_view', ['id' => $id]);
     }

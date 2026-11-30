@@ -20,6 +20,14 @@ class Mediafile extends Model implements HasOwnerInterface
     ];
 
     /**
+     * Default values of a new record.
+     * @var array
+     */
+    protected $attributes = [
+        'thumbs' => '{}',
+    ];
+
+    /**
      * @param array $mimeTypes
      * @return Collection
      */
@@ -89,7 +97,7 @@ class Mediafile extends Model implements HasOwnerInterface
      */
     public function getThumbs(): array
     {
-        return $this->thumbs;
+        return $this->thumbs ?? [];
     }
 
     /**

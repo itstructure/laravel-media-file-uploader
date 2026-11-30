@@ -15,18 +15,20 @@ class DeleteProcessor extends BaseProcessor
     protected function setProcessParams(): void
     {
         $this->currentDisk = $this->mediafileModel->getDisk();
-
-        $originalPathinfo = pathinfo($this->mediafileModel->getPath());
-        $dirnameParent = substr($originalPathinfo['dirname'], 0, -(SaveProcessor::DIR_LENGTH_SECOND + 1));
-        $childDirectories = Storage::disk($this->currentDisk)->directories($dirnameParent);
-        $this->processDirectory = count($childDirectories) == 1
-            ? $dirnameParent
-            : $originalPathinfo['dirname'];
+        $this->processDirectory = pathinfo($this->mediafileModel->getPath())['dirname'];
     }
 
     protected function process(): bool
     {
-        Storage::disk($this->currentDisk)->deleteDirectory($this->processDirectory);
+        // Only the files of this record: the original and all its thumbs.
+        // Files of other records can be in the same folder, so the folder is not deleted as a whole.
+        Storage::disk($this->currentDisk)->delete(
+            array_merge([$this->mediafileModel->getPath()], array_values($this->mediafileModel->getThumbs()))
+        );
+
+        // Then the folder of the file and its parent folder, if they are empty now.
+        $this->deleteDirectoryIfEmpty($this->processDirectory);
+        $this->deleteDirectoryIfEmpty(substr($this->processDirectory, 0, -(SaveProcessor::DIR_LENGTH_SECOND + 1)));
 
         $deleted = $this->mediafileModel->delete();
 

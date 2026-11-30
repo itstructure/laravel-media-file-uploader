@@ -6,6 +6,7 @@
 [![Total Downloads](https://poser.pugx.org/itstructure/laravel-media-file-uploader/downloads)](https://packagist.org/packages/itstructure/laravel-media-file-uploader)
 [![Build Status](https://scrutinizer-ci.com/g/itstructure/laravel-media-file-uploader/badges/build.png?b=main)](https://scrutinizer-ci.com/g/itstructure/laravel-media-file-uploader/build-status/main)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/itstructure/laravel-media-file-uploader/badges/quality-score.png?b=main)](https://scrutinizer-ci.com/g/itstructure/laravel-media-file-uploader/?branch=main)
+[![Tests](https://github.com/itstructure/laravel-media-file-uploader/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/itstructure/laravel-media-file-uploader/actions/workflows/tests.yml)
 
 ## 1 Introduction
 
@@ -13,13 +14,68 @@ This package is to upload different media files to Local or remote Amazon S3 sto
 
 ![MFU logotip](https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_logotip.png)
 
+**What you get:** a file manager, an album editor and a FileSetter button to link files with your models (products, pages e.t.c.).
+
+<a href="#521-access-to-file-list-manager"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_file_list_manager.png?raw=true" height="232" alt="File manager"></a>&nbsp;&nbsp;
+<a href="#526-access-to-album-editor"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_album_edit.png?raw=true" height="232" alt="Album editor"></a>&nbsp;&nbsp;
+<a href="#533-use-filesetter"><img src="https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_file_list_with_setter_button.png?raw=true" height="232" alt="Choose a file for a form with FileSetter"></a>
+
+Click a picture to read more.
+
+### Why MFU?
+
+- **Ready interface out of the box, for free.** A file manager, an upload page, an album editor and a file picker for your forms are already made. You do not need to write the interface yourself.
+- **One file, many owners.** A file is uploaded once to a common library and can be linked to many models: products, pages, albums. Deleting an owner does not delete files of other owners.
+- **Albums.** Group images, audio, video and documents in albums and link the albums to your models.
+- **Any file types.** Images with thumbnails, audio, video, PDF, Office documents, archives and others, with a preview for each type.
+- **Local or Amazon S3 storage** by a simple config option.
+
+Compared with [spatie/laravel-medialibrary](https://github.com/spatie/laravel-medialibrary): it is a great library to attach files to a model in code, but it has no free interface, and a file belongs to one model. MFU is for the case, when you need a ready file manager in your admin panel and a common file library for the whole site.
+
+### Quick start in 5 minutes
+
+A short way to see the file manager working. Details of each step are in the sections below.
+
+1. Install the package (more: **3.1**):
+
+    `composer require itstructure/laravel-media-file-uploader "^1.1.0"`
+
+2. Publish config, migrations, assets, views and translations (more: **3.3** - **3.5**):
+
+    `php artisan uploader:publish`
+
+3. Create the tables (more: **3.6**):
+
+    `php artisan migrate`
+
+4. Set a disk for files in `config/filesystems.php` and create a link to it (more: [4.1](#41-set-default-filesystem-disk)):
+
+    `php artisan storage:link`
+
+5. Open the file manager in a browser and upload a first file (more: [5.2.1](#521-access-to-file-list-manager)):
+
+    `http://example-domain.com/uploader/managers/file-list`
+
+**Before production** protect the routes and allowed file types: see [4.4 Security](#44-security-protect-the-routes-and-the-file-types).
+
+Next steps:
+
+- Choose files in your forms with **FileSetter**: [5.3.3](#533-use-filesetter).
+- Link files and albums with your models: [5.3.4](#534-link-media-files-with-parent-owner).
+- Album editor: [5.2.6](#526-access-to-album-editor).
+
 ## 2 Requirements
-- laravel 6+ | 7+ | 8+ | 9+ | 10+ | 11+ | 12+ | 13+
+- laravel 8.37+ | 9+ | 10+ | 11+ | 12+ | 13+
 - Bootstrap 4 for styling
 - JQuery
-- php >= 7.2.5
+- php >= 7.3
 - composer 2
 - One of the next php extensions: GD|Imagick|Gmagick
+- Database: MySQL, MariaDB, PostgreSQL or SQLite
+
+The `imagine/imagine` library (for thumbnails) is installed automatically with the package since version **1.1.0**.
+
+**Note!** Versions **1.0.x** declared Laravel 6 and 7 too, but the migrations and uploading did not work there. Since version **1.1.0** the minimal Laravel version is **8.37**.
 
 ## 3 Installation
 
@@ -29,7 +85,7 @@ This package is to upload different media files to Local or remote Amazon S3 sto
 
 Run the composer command:
 
-`composer require itstructure/laravel-media-file-uploader "^1.0.8"`
+`composer require itstructure/laravel-media-file-uploader "^1.1.0"`
 
 #### If you are testing this package from a local server directory
 
@@ -223,6 +279,8 @@ But at this stage, pay attention to the next important options:
     
     This middlewares will be applied in the `routes/uploader.php`.
 
+    **Important!** Read the next point **4.4** about security.
+
 - Albums layout (**Needed if you use Album editor**). By default it is empty string, you can set for example like this:
 
     ```php
@@ -230,6 +288,50 @@ But at this stage, pay attention to the next important options:
         'layout' => 'adminlte::page', // In case if you use AdminLTE. Or you can set your special layout.
     ],
     ```
+
+### 4.4 Security: protect the routes and the file types
+
+By default the package gives you **full freedom**: the routes are not protected and any file type can be uploaded. It is made on purpose, so that you can set the protection, which fits your application. But you **must** set it before using the package in production.
+
+**What is open by default:**
+
+- `'routing' => ['middlewares' => []]` - **anybody**, even a not logged in visitor, can upload, update, delete and download files, and manage albums.
+- `'checkExtensionByFileType' => false` - any file type can be uploaded, only the file size is checked. For example `.php`, `.html` or `.svg` files.
+
+**Why it is dangerous:** uploaded files are saved to a public disk. If anybody can upload a `.php` file and your web server executes php files in the public folder, it is an execution of a foreign code on your server. An `.html` or `.svg` file with JavaScript can steal sessions of your users.
+
+**How to protect, step by step:**
+
+1. Set middlewares for the routes. For example, only logged in users:
+
+    ```php
+    'routing' => [
+        'middlewares' => ['auth'],
+    ],
+    ```
+
+    Or only users with a special permission (for example with [itstructure/laravel-rbac](https://github.com/itstructure/laravel-rbac)):
+
+    ```php
+    'routing' => [
+        'middlewares' => ['auth', 'can:administrate'],
+    ],
+    ```
+
+2. Allow only needed file types:
+
+    ```php
+    'checkExtensionByFileType' => true,
+    ```
+
+    Then the extensions from `fileExtensions` option are checked for each file type. Check this list and remove what you do not need (for example `exe`).
+
+3. Make sure, your web server does not execute php files in the upload folder (for example `storage/app/public` and `public/storage`). In a standard Laravel setup only `public/index.php` must be executed.
+
+Also good to know:
+
+- The `sub_dir` field of an upload request is used as a part of the file path. Since version **1.1.0** only normal folder names are used from it: `..`, `.` and empty parts are removed. For example `/products/2024/` gives `products/2024`, and `../../secret` gives `secret`.
+- Since version **1.1.0** an error 400 shows an error text only if `APP_DEBUG=true`. Else the text is `Bad request.`, and the error is written to the log.
 
 ## 5 Usage
 
@@ -630,6 +732,8 @@ The main rules:
 
 - It is very important to set `getBehaviorAttributes()` with attributes list, which are used in a blade form for **FileSetter**!
 
+- Links are updated only for the attributes, which are passed at saving. A form with FileSetter always passes them. But if you save a model from code without these attributes (for example `$product->update(['price' => 500])`), its links stay as they were. Before version **1.1.0** such saving removed all links of the model.
+
 See deeper in to core and imagine how it works :-)
 
 Go next...
@@ -726,6 +830,216 @@ Product edition page example looks like this:
 To see more, how that example works in global, see real example here: [Laravel Microshop](https://github.com/itstructure/laravel-microshop).
 
 I hope you will be happy with this package. Good luck with your development!
+
+## 6 Tests
+
+The package has its own tests. They check uploading, updating and deleting of files, thumbnails, linking files and albums with owner models, file manager and album pages.
+
+Good to know before you start:
+
+- By default the tests **do not need a database server and do not need a `.env` file**. They use SQLite in memory, everything is created and deleted automatically.
+- The tests work on **all** supported versions: PHP 7.3 ... 8.5 and Laravel 8.37 ... 13.
+- When you install dependencies of the package, the `vendor` folder and the `composer.lock` file appear in the package folder. It is normal. They are in `.gitignore`, so they will not get into git.
+
+Below there are several ways to run the tests. Choose the one, which fits you.
+
+### 6.1 Way 1. You have PHP and Composer on your computer
+
+1. Get the package source code.
+
+    If you have git, run command:
+
+    `git clone https://github.com/itstructure/laravel-media-file-uploader.git`
+
+    If you do not have git, open https://github.com/itstructure/laravel-media-file-uploader, press the green **Code** button, then **Download ZIP**, and unpack the archive.
+
+2. Go to the package folder:
+
+    `cd laravel-media-file-uploader`
+
+3. Install dependencies (it is enough to do it once):
+
+    `composer install`
+
+    Composer itself chooses the Laravel and PHPUnit versions, which fit your PHP version.
+
+    Note! PHP must have `pdo_sqlite`, `mbstring` and `fileinfo` extensions. Usually they are already enabled. The `gd` extension is needed for the thumbnail test: without it this test is skipped.
+
+4. Run the tests:
+
+    `composer test`
+
+    Or the same directly:
+
+    - Linux / macOS: `vendor/bin/phpunit`
+    - Windows: `vendor\bin\phpunit`
+
+5. If you want to run only one test, add `--filter` with the test name:
+
+    `vendor/bin/phpunit --filter test_upload_text_file`
+
+If everything is fine, you will see a message like: `OK (20 tests, 96 assertions)`. If PHP has no `gd` extension, the thumbnail test is skipped, then the message is `OK, but some tests were skipped!`.
+
+### 6.2 Way 2. You have nothing except Docker
+
+You do not need to install PHP and Composer. Docker downloads them by itself.
+
+1. Get the package source code and go to the package folder, as in steps 1 and 2 of **Way 1**.
+
+2. Install dependencies (it is enough to do it once).
+
+    For Linux, macOS and WSL terminal:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 composer update --no-interaction
+    ```
+
+    For Windows PowerShell:
+
+    ```powershell
+    docker run --rm -v "${PWD}:/app" -w /app composer:2 composer update --no-interaction
+    ```
+
+    Here:
+
+    - `--user "$(id -u):$(id -g)"` - files in the `vendor` folder will belong to you, not to the `root` user. In Windows PowerShell it is not needed.
+    - `-v "$PWD":/app` - the current folder (package folder) is available inside the container as `/app`.
+
+3. Run the tests.
+
+    For Linux, macOS and WSL terminal:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:8.4-cli php vendor/bin/phpunit
+    ```
+
+    For Windows PowerShell:
+
+    ```powershell
+    docker run --rm -v "${PWD}:/app" -w /app php:8.4-cli php vendor/bin/phpunit
+    ```
+
+    To run only one test, add `--filter test_name` to the end of the command.
+
+Note! In step 2 Composer installs the newest versions of Laravel and PHPUnit. They need a new PHP, so in step 3 use `php:8.4-cli` or newer. To check an old PHP or Laravel version, see **Way 3**.
+
+### 6.3 Way 3. Check a specific PHP and Laravel version with Docker
+
+It is useful, when you want to make sure that the package works for example on PHP 7.3 with Laravel 8.
+
+1. Choose a pair of versions from the table:
+
+    | PHP image     | Laravel | Testbench |
+    |---------------|---------|-----------|
+    | `php:7.3-cli` | `8.*`   | `6.*`     |
+    | `php:8.0-cli` | `9.*`   | `7.*`     |
+    | `php:8.1-cli` | `10.*`  | `8.*`     |
+    | `php:8.2-cli` | `11.*`  | `9.*`     |
+    | `php:8.3-cli` | `12.*`  | `10.*`    |
+    | `php:8.3-cli` | `13.*`  | `11.*`    |
+
+    **Testbench** (`orchestra/testbench`) is a tool for testing Laravel packages. Each Laravel version needs its own Testbench version, that is why it is in the table.
+
+2. Go to the package folder. If you have already installed dependencies before, delete the `vendor` folder and the `composer.lock` file.
+
+3. Install dependencies for the chosen pair. Example for **PHP 7.3 + Laravel 8** (Linux, macOS, WSL terminal):
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 sh -c "composer config platform.php 7.3.33 && composer config policy.advisories.block false && composer require --no-update 'laravel/framework:8.*' && composer require --dev --no-update 'orchestra/testbench:6.*' && composer update --no-interaction --no-plugins"
+    ```
+
+    What this command does:
+
+    - `composer config platform.php 7.3.33` - tells Composer to choose packages for PHP 7.3, because Composer itself works on a newer PHP inside its container.
+    - `composer config policy.advisories.block false` - allows installing old Laravel versions. New Composer refuses to install versions with known security advisories. It is OK for running tests, but **never do it in a real project**.
+    - `composer require --no-update ...` - sets the chosen Laravel and Testbench versions.
+    - `--no-plugins` - old Laravel versions bring Composer plugins, which are not needed for tests and are blocked by new Composer.
+
+    For another pair, change `7.3.33`, `8.*` and `6.*` to the values from the table. For `platform.php` you can write any version of the chosen PHP, for example `8.0.30`, `8.2.0`.
+
+4. Run the tests with the PHP image from the table:
+
+    ```bash
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:7.3-cli php vendor/bin/phpunit
+    ```
+
+5. **Important!** The command in step 3 changes the `composer.json` file of the package. When you finish, return it back and delete the installed files:
+
+    `git checkout composer.json`
+
+    And delete the `vendor` folder and the `composer.lock` file.
+
+    If you downloaded the package as ZIP (without git), just download and unpack it again.
+
+### 6.4 Way 4. Run the tests on PostgreSQL or MySQL
+
+By default the tests use SQLite. But the package migrations work a little differently on different databases (for example a `json` column in MySQL). So it is useful to check a real database server too.
+
+Set environment variables before running the tests:
+
+| Variable                | Value                                      |
+|-------------------------|--------------------------------------------|
+| `UPLOADER_TEST_DB`          | `pgsql` or `mysql`                         |
+| `UPLOADER_TEST_DB_HOST`     | server host, by default `127.0.0.1`        |
+| `UPLOADER_TEST_DB_PORT`     | by default `5432` for pgsql, `3306` for mysql |
+| `UPLOADER_TEST_DB_DATABASE` | by default `uploader_test`                     |
+| `UPLOADER_TEST_DB_USERNAME` | by default `root`                          |
+| `UPLOADER_TEST_DB_PASSWORD` | by default empty                           |
+
+**Important!** Use an **empty database only for tests**. Before each test all tables in it are deleted.
+
+Example with a temporary PostgreSQL in Docker (Linux, macOS, WSL terminal):
+
+1. Start a temporary PostgreSQL server:
+
+    ```bash
+    docker run -d --rm --name uploader-test-pg -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=uploader_test postgres:17
+    ```
+
+2. Run the tests (PHP must have `pdo_pgsql` extension):
+
+    ```bash
+    UPLOADER_TEST_DB=pgsql UPLOADER_TEST_DB_PORT=55432 UPLOADER_TEST_DB_USERNAME=postgres UPLOADER_TEST_DB_PASSWORD=secret vendor/bin/phpunit
+    ```
+
+3. Stop the server (it is deleted automatically, because of `--rm`):
+
+    `docker stop uploader-test-pg`
+
+### 6.5 Way 5. Automatic tests on GitHub
+
+You do not need to do anything. After each `push` and each pull request, GitHub runs the tests by itself on all version pairs from the table above (and a few more), and also on PostgreSQL and MySQL.
+
+Results are on the **Actions** tab of the repository: https://github.com/itstructure/laravel-media-file-uploader/actions
+
+Green check mark - all tests passed. Red cross - something is broken, open it to see the details.
+
+The settings are in the `.github/workflows/tests.yml` file.
+
+### 6.6 If the package is installed in your Laravel project
+
+1. **Your project tests and the package tests do not mix.**
+
+    When you run tests of your project (`composer test`, `php artisan test` or `vendor/bin/phpunit` in the project folder), only tests of **your project** are run. The project `phpunit.xml` file points to the project `tests` folder, and the package lies in `vendor/itstructure/laravel-media-file-uploader`. So the package tests are not run there.
+
+2. **Usually there are no package tests in your project at all.**
+
+    By default Composer downloads the package as an archive. The `tests` folder, the `.github` folder and the `phpunit.xml.dist` file are excluded from this archive (see the `.gitattributes` file), because they are not needed for the package to work. So in `vendor/itstructure/laravel-media-file-uploader` there is only the package itself.
+
+3. **Exception: installation with `--prefer-source` or from a local folder.**
+
+    If the package is installed with `--prefer-source` (Composer makes `git clone` instead of downloading an archive), or from a local folder (`"type": "path"` repository), then the whole repository is in the project, the tests too.
+
+    It does not break anything: your project tests still do not run them.
+
+4. **How to run the package tests in this case.**
+
+    Do not run them through your project, the project has no tools needed for the package tests.
+
+    Run them in the package folder itself, as described in **Way 1** or **Way 2**:
+
+    - If the package is installed from a local folder (`"type": "path"`), go to that local folder.
+    - Otherwise, just clone the package repository to a separate folder.
 
 With all respect, Andrey!
 
