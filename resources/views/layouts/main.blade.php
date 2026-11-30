@@ -82,7 +82,15 @@
         </script>
 
         <!-- Scripts -->
-        <script src="{{ asset('vendor/uploader/js/jquery.min.js') }}"></script>
         <script src="{{ asset('vendor/uploader/js/file-manager.js') }}"></script>
+        <script>
+            // The file manager script does not need jQuery since version 1.2.0.
+            // jQuery is loaded only for an old script, which was published before version 1.2.0.
+            if (window.uploaderWithoutJquery === undefined) {
+                var uploaderJquery = document.createElement('script');
+                uploaderJquery.src = '{{ asset('vendor/uploader/js/jquery.min.js') }}';
+                document.body.appendChild(uploaderJquery);
+            }
+        </script>
     </body>
 </html>

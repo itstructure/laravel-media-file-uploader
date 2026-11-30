@@ -6,7 +6,7 @@
 
 <div class="row">
     <div class="col-12 col-sm-10 col-md-8 col-lg-12 col-xl-8">
-        <div class="form-group">
+        <div class="form-group mb-3">
             <label for="album_title">{{ trans('uploader::main.title') }}</label>
             <input id="album_title" type="text" class="form-control @if ($errors->has('title')) is-invalid @endif"
                    name="title" value="{{ old('title', isset($model) ? $model->title : null) }}" required autofocus>
@@ -21,7 +21,7 @@
 
 <div class="row">
     <div class="col-12 col-sm-10 col-md-8 col-lg-12 col-xl-8">
-        <div class="form-group">
+        <div class="form-group mb-3">
             <label for="album_description">{{ trans('uploader::main.description') }}</label>
             <textarea id="album_description" type="text" class="form-control @if ($errors->has('description')) is-invalid @endif" rows="3"
                       name="description" required autofocus>{{ old('description', !empty($model) ? $model->description : null) }}</textarea>

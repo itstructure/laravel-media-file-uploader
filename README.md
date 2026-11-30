@@ -10,7 +10,7 @@
 
 ## 1 Introduction
 
-This package is to upload different media files to Local or remote Amazon S3 storage.
+A ready file manager for your Laravel admin panel: upload files, organize them in albums and link them to any model. Images, audio, video, PDF, Office documents and others. Local or Amazon S3 storage.
 
 ![MFU logotip](https://github.com/itstructure/laravel-media-file-uploader/blob/main/mfu_logotip.png)
 
@@ -29,6 +29,7 @@ Click a picture to read more.
 - **Albums.** Group images, audio, video and documents in albums and link the albums to your models.
 - **Any file types.** Images with thumbnails, audio, video, PDF, Office documents, archives and others, with a preview for each type.
 - **Local or Amazon S3 storage** by a simple config option.
+- **Bootstrap 4 or 5, jQuery is not needed.** It fits a modern admin panel and an old one (for example AdminLTE 3).
 
 Compared with [spatie/laravel-medialibrary](https://github.com/spatie/laravel-medialibrary): it is a great library to attach files to a model in code, but it has no free interface, and a file belongs to one model. MFU is for the case, when you need a ready file manager in your admin panel and a common file library for the whole site.
 
@@ -38,7 +39,7 @@ A short way to see the file manager working. Details of each step are in the sec
 
 1. Install the package (more: **3.1**):
 
-    `composer require itstructure/laravel-media-file-uploader "^1.1.0"`
+    `composer require itstructure/laravel-media-file-uploader "^1.2.0"`
 
 2. Publish config, migrations, assets, views and translations (more: **3.3** - **3.5**):
 
@@ -66,14 +67,15 @@ Next steps:
 
 ## 2 Requirements
 - laravel 8.37+ | 9+ | 10+ | 11+ | 12+ | 13+
-- Bootstrap 4 for styling
-- JQuery
+- Bootstrap 4 or 5 for styling
 - php >= 7.3
 - composer 2
 - One of the next php extensions: GD|Imagick|Gmagick
 - Database: MySQL, MariaDB, PostgreSQL or SQLite
 
 The `imagine/imagine` library (for thumbnails) is installed automatically with the package since version **1.1.0**.
+
+jQuery is not needed since version **1.2.0**.
 
 **Note!** Versions **1.0.x** declared Laravel 6 and 7 too, but the migrations and uploading did not work there. Since version **1.1.0** the minimal Laravel version is **8.37**.
 
@@ -85,7 +87,7 @@ The `imagine/imagine` library (for thumbnails) is installed automatically with t
 
 Run the composer command:
 
-`composer require itstructure/laravel-media-file-uploader "^1.1.0"`
+`composer require itstructure/laravel-media-file-uploader "^1.2.0"`
 
 #### If you are testing this package from a local server directory
 
@@ -184,6 +186,7 @@ In a config file `filesystems.php` set the next custom settings (set default dis
         'root' => storage_path('app/uploads'),
         'throw' => false,
         'url' => env('APP_URL') . '/storage/',
+        'visibility' => 'public',
     ],
     's3' => [
         'driver' => 's3',
@@ -208,6 +211,12 @@ Run command to create symbolic links:
 
 `php artisan storage:link`
 
+**Important!** Do not forget `'visibility' => 'public'` for the local disk. Without it Laravel creates the upload folders with `700` permissions: only the PHP user can open them. If your web server (for example nginx) works under another user (often in Docker), the files are not shown: the browser gets an error **403**.
+
+If the folders are already created without this option, add the option and fix the permissions of the existing folders:
+
+`find storage/app/uploads -type d -exec chmod 755 {} +`
+
 ### 4.2 Set assets
 
 **Pay Attention! This option is needed just in the next cases:**
@@ -216,7 +225,9 @@ Run command to create symbolic links:
 
 - If you use an **Album editor** (see in **5.1 Routes part**).
 
-**Make sure** you use a **Bootstrap 4** for styling and **JQuery** in your application.
+**Make sure** you use **Bootstrap 4** or **Bootstrap 5** for styling in your application.
+
+The modal window of the file manager is opened by Bootstrap JavaScript, which is on your page: Bootstrap 5 (`bootstrap.bundle.js`) or Bootstrap 4 with jQuery. If there is no Bootstrap JavaScript on the page, the package opens a simple modal window itself.
 
 #### 4.2.1 Custom body layout case
 
@@ -228,11 +239,16 @@ So, set the next css assets between `head` tags of your app layout:
 
 Set the next js asset at the end of the `body` tag of your app layout:
 ```html
-<script src="{{ asset('vendor/uploader/js/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/uploader/js/file-setter.js') }}"></script>
 ```
 
-Note: `vendor/uploader/js/jquery.min.js` is required just if **JQuery** is absent in your application.
+jQuery is not needed since version **1.2.0**. The file `vendor/uploader/js/jquery.min.js` is still in the package only for old layouts, which include it.
+
+**Updating from version 1.1.x or older?** Publish the assets again, to get the new scripts and styles:
+
+`php artisan uploader:publish --only=assets --force`
+
+If you published the views, publish them again too: `php artisan uploader:publish --only=views --force`.
 
 #### 4.2.2 If you use [AdminLTE](https://github.com/jeroennoten/Laravel-AdminLTE) package in your project
 
@@ -632,6 +648,8 @@ Example FileSetter using for **thumbnail**:
 @endphp
 @fileSetter($fileSetterConfig)
 ```
+
+The `callbackBeforeInsert` option is a JavaScript function, which is called before a chosen file is inserted. It gets an event and an ID of the file: `function (e, fileId) {...}`. It works with jQuery and without it.
 
 Visually it looks like that:
 

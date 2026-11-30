@@ -43,7 +43,7 @@
     if (window.csrf_token === undefined) {
         var csrf_token = '{{ csrf_token() }}';
     }
-    if (window.route_file_preview === undefined) {
+    if (window.route_file_list_manager === undefined) {
         var route_file_list_manager = '{{ route('uploader_file_list_manager') }}';
     }
     if (window.route_file_preview === undefined) {
@@ -53,7 +53,16 @@
 @if(!empty($callbackBeforeInsert))
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            $("#{{ $inputId }}").on("beforeInsert", {!! $callbackBeforeInsert !!});
+            var mainInput = document.getElementById("{{ $inputId }}");
+            var callbackBeforeInsert = {!! $callbackBeforeInsert !!};
+            if (window.jQuery) {
+                window.jQuery(mainInput).on("beforeInsert", callbackBeforeInsert);
+            } else if (mainInput) {
+                // The same arguments, as with jQuery: an event and a file id
+                mainInput.addEventListener("beforeInsert", function (e) {
+                    callbackBeforeInsert(e, e.detail);
+                });
+            }
         });
     </script>
 @endif

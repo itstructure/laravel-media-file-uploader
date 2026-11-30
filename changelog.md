@@ -1,5 +1,17 @@
 ### CHANGE LOG:
 
+**1.2.0 November 30, 2026:**
+- Bootstrap 5 support. Bootstrap 4 works as before.
+- jQuery is not needed anymore. The scripts `file-setter.js` and `file-manager.js` are rewritten in plain JavaScript. The modal window is opened by Bootstrap 5, by Bootstrap 4 with jQuery, or by the package itself, if there is no Bootstrap JavaScript on a page. The `callbackBeforeInsert` option of FileSetter works with jQuery and without it.
+- Fix: if a page had several FileSetters (for example a thumbnail and album files), the file manager took the file type and `sub_dir` of the first FileSetter on the page. With `checkExtensionByFileType = true` it was not possible to upload, for example, an audio file into an audio album. Now the settings of the FileSetter, which opened the file manager, are used.
+- Fix: `modal.css` changed all modal windows of a site. Now only the modal windows of FileSetter are changed.
+- Fix: a canceled upload block in the upload manager was only hidden, and the "Upload" button in the header uploaded its file too. Now a canceled block is removed.
+- Fix: a title and a description of a chosen file are inserted as a text, not as HTML.
+- FileSetter buttons have `btn-outline-secondary` class: they look like buttons in Bootstrap 4 and 5 (`btn-default` exists only in AdminLTE, it looks there as before).
+- Album form: `mb-3` class for Bootstrap 5.
+- README: `'visibility' => 'public'` for the local disk. Without it the upload folders get `700` permissions, and a web server, which works under another user (often in Docker), gives an error 403 for the files.
+- **Note!** After updating publish the assets again: `php artisan uploader:publish --only=assets --force`. If you published the views, publish them again too: `php artisan uploader:publish --only=views --force`. Old published assets still work with the new views.
+
 **1.1.0 November 30, 2026:**
 - Fix: deleting a file deleted the whole folder of the file. A folder name is random (4 symbols), so on a big site two different files could get one folder, and deleting one of them deleted the other one. Now only the file and its thumbs are deleted, then the folders, if they are empty. Also a new file always gets a folder, which does not exist yet.
 - Fix: saving an owner model from code without file attributes (for example `$product->update(['price' => 500])`) removed all its file and album links. Now links are updated only for the passed attributes. A form with FileSetter works as before.

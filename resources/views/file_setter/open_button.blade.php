@@ -1,1 +1,1 @@
-<button id="{{ $openButtonId }}" class="btn btn-default" role="load-file-manager">{{ $openButtonName }}</button>
+<button id="{{ $openButtonId }}" class="btn btn-default btn-outline-secondary" role="load-file-manager">{{ $openButtonName }}</button>

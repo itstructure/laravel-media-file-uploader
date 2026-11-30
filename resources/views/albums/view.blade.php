@@ -7,7 +7,7 @@
 
         <div class="row mb-3">
             <div class="col-12">
-                <a class="btn btn-success d-inline mr-1" href="{{ route('uploader_' . $type . '_edit', ['id' => $model->id]) }}" title="{{ trans('uploader::main.edit') }}">
+                <a class="btn btn-success d-inline mr-1 me-1" href="{{ route('uploader_' . $type . '_edit', ['id' => $model->id]) }}" title="{{ trans('uploader::main.edit') }}">
                     {{ trans('uploader::main.edit') }}
                 </a>
                 <form action="{{ route('uploader_' . $type . '_delete') }}" method="post" class="d-inline">
