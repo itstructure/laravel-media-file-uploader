@@ -1,5 +1,8 @@
 ### CHANGE LOG:
 
+**1.2.2 December 1, 2026:**
+- LICENSE: copyright years 2024-2026.
+
 **1.2.1 November 30, 2026:**
 - README: two bigger previews instead of three, to see the details better.
 

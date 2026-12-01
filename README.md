@@ -38,7 +38,7 @@ A short way to see the file manager working. Details of each step are in the sec
 
 1. Install the package (more: **3.1**):
 
-    `composer require itstructure/laravel-media-file-uploader "^1.2.1"`
+    `composer require itstructure/laravel-media-file-uploader "^1.2.2"`
 
 2. Publish config, migrations, assets, views and translations (more: **3.3** - **3.5**):
 
@@ -86,7 +86,7 @@ jQuery is not needed since version **1.2.0**.
 
 Run the composer command:
 
-`composer require itstructure/laravel-media-file-uploader "^1.2.1"`
+`composer require itstructure/laravel-media-file-uploader "^1.2.2"`
 
 #### If you are testing this package from a local server directory
 
